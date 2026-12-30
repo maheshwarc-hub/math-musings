@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ellipse Modeling | Math Musings</title>
+<style>
+:root{color-scheme:light;--ink:#142c3a;--muted:#526773;--teal:#007c77;--blue:#2563eb;--orange:#c45416}*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.6}main{max-width:840px;margin:auto;padding:32px 20px 64px}a{color:#006e78;text-underline-offset:3px}nav{font-size:.9rem}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;letter-spacing:-.045em;margin:24px 0 14px}h2{font-size:1.25rem;margin:0 0 8px}p{margin:8px 0 16px}.intro{color:var(--muted);font-size:1.08rem}.panel{background:white;border:1px solid #dbe5e8;border-radius:20px;padding:22px;margin:24px 0;box-shadow:0 8px 24px #14334608}.formula{text-align:center;font-size:clamp(1.1rem,4vw,1.5rem);font-weight:650;letter-spacing:.02em;margin:10px 0}svg{display:block;width:100%;height:auto;max-height:420px;touch-action:none;user-select:none}#point{cursor:grab}#point:active{cursor:grabbing}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 22px}.metric{background:#f3f6f7;border-radius:10px;padding:12px;text-align:center}.metric span{display:block;font-size:.8rem;color:var(--muted)}.metric strong{font-size:clamp(1.15rem,4vw,1.7rem);font-variant-numeric:tabular-nums}.ap strong{color:var(--blue)}.pb strong{color:var(--orange)}.total strong{color:var(--teal)}label{display:flex;justify-content:space-between;font-weight:600;gap:10px}input[type=range]{width:100%;accent-color:var(--teal);margin:10px 0 18px}button{border:1px solid #c6d4d8;background:white;color:var(--ink);padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}button:hover{background:#edf5f5}.hint,footer{font-size:.9rem;color:var(--muted)}@media(max-width:480px){.panel{padding:14px}.metric{padding:7px}.metric span{font-size:.72rem}}
+</style></head>
+<body><main>
+<nav><a href="https://github.com/maheshwarc-hub/math-musings">Math Musings</a> / Ellipse modeling</nav>
+<h1>Ellipse Modeling for Cost-Constrained Routing</h1>
+<p class="intro">Can a simple geometric shape help solve a complex engineering optimization problem?</p>
+<p>Given two fixed points A and B, find an intermediate point P such that the total cost of traveling from A to P and then to B equals a predefined value C. If cost is proportional to Euclidean distance (one unit of cost per unit of distance), the candidate locations form an ellipse with A and B as its foci.</p>
+<section class="panel" aria-label="Interactive ellipse playground">
+<h2>Explore the ellipse</h2>
+<div class="formula">d(A, P) + d(P, B) = C</div>
+<p class="hint">Drag P along the ellipse or use the position slider. Change the total cost to reshape the ellipse.</p>
+<svg id="plot" viewBox="0 0 640 400" role="img" aria-label="Ellipse with fixed foci A and B and movable intermediate point P">
+<ellipse id="ellipse" cx="320" cy="200" fill="#e8f5f3" stroke="#007c77" stroke-width="2"/>
+<line x1="230" y1="200" x2="410" y2="200" stroke="#94a8ae" stroke-dasharray="6 6"/>
+<line id="ap" x1="230" y1="200" stroke="#2563eb" stroke-width="3"/>
+<line id="pb" x1="410" y1="200" stroke="#c45416" stroke-width="3"/>
+<circle cx="230" cy="200" r="6" fill="#2563eb"/><circle cx="410" cy="200" r="6" fill="#c45416"/>
+<g font-size="16" font-weight="650" fill="#142c3a" text-anchor="middle"><text x="230" y="226">A</text><text x="410" y="226">B</text><text id="plabel">P</text></g><circle id="point" r="11" fill="#007c77" stroke="white" stroke-width="3"/>
+</svg>
+<div class="metrics" aria-live="polite"><div class="metric ap"><span>Distance AP</span><strong id="da">—</strong></div><div class="metric pb"><span>Distance PB</span><strong id="db">—</strong></div><div class="metric total"><span>Total cost</span><strong id="sum">—</strong></div></div>
+<label for="cost">Total cost constraint <output id="costOut"></output></label><input id="cost" type="range" min="6.5" max="12" step="0.5" value="10">
+<label for="angle">Position of P <output id="angleOut"></output></label><input id="angle" type="range" min="0" max="360" step="1" value="65">
+<button id="reset" type="button">Reset</button>
+</section>
+<h2>Why it works</h2><p>Let the foci be A = (−3, 0) and B = (3, 0). For C &gt; 6, the semi-major axis is a = C/2 and the semi-minor axis is b = √(a² − 9). Parameterizing P as (a cos θ, b sin θ) gives a family of candidate points with the same total Euclidean distance C. The ellipse identifies candidate locations, not a unique route.</p>
+<h2>From mathematics to engineering</h2><p>Interestingly, this classical geometric concept also has applications in semiconductor physical synthesis optimization. My co-inventor, Sabya Das, and I explored an application of this modeling approach in our patent:</p>
+<p><a href="https://patents.google.com/patent/US10540463B1/en">US10540463B1 — Placement of delay circuits for avoiding hold violations</a><br>Issued January 21, 2020.</p>
+<footer>This demonstration illustrates classical ellipse mathematics, not an implementation of the patented invention.</footer>
+</main><script>
+const $=id=>document.getElementById(id),cost=$('cost'),angle=$('angle'),plot=$('plot'),point=$('point');
+function update(){const C=+cost.value,a=C/2,b=Math.sqrt(a*a-9),t=+angle.value*Math.PI/180,x=a*Math.cos(t),y=b*Math.sin(t),X=320+30*x,Y=200-30*y;const set=(id,attrs)=>Object.entries(attrs).forEach(([k,v])=>$(id).setAttribute(k,v));set('ellipse',{rx:30*a,ry:30*b});set('ap',{x2:X,y2:Y});set('pb',{x2:X,y2:Y});set('point',{cx:X,cy:Y});set('plabel',{x:X,y:Y-17});const d1=Math.hypot(x+3,y),d2=Math.hypot(x-3,y);$('da').textContent=d1.toFixed(2);$('db').textContent=d2.toFixed(2);$('sum').textContent=(d1+d2).toFixed(2);$('costOut').textContent=C.toFixed(1)+' units';$('angleOut').textContent=angle.value+'°'}
+[cost,angle].forEach(el=>el.addEventListener('input',update));$('reset').addEventListener('click',()=>{cost.value=10;angle.value=65;update()});
+let dragging=false;function move(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse()),a=+cost.value/2,b=Math.sqrt(a*a-9);let t=Math.atan2((200-p.y)/(30*b),(p.x-320)/(30*a))*180/Math.PI;angle.value=Math.round((t+360)%360);update()}
+point.addEventListener('pointerdown',e=>{dragging=true;point.setPointerCapture(e.pointerId)});point.addEventListener('pointermove',e=>{if(dragging)move(e)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>point.addEventListener(type,()=>{dragging=false}));update();
+</script></body></html>
